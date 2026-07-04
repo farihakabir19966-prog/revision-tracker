@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>রিভিশন খাতা</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FBF7F9;
+    --card:#FFFFFF;
+    --card2:#F7F1FA;
+    --lamp:#B79ADB;
+    --lamp-dim:#6B4F91;
+    --pending:#F3D98A;
+    --pending-dim:#FBF3DE;
+    --pending-text:#8A6A1A;
+    --missed:#EC9AA6;
+    --missed-dim:#FBE8EA;
+    --missed-text:#A13F52;
+    --done:#8FCDB3;
+    --done-dim:#E4F4EC;
+    --done-text:#2E7D5B;
+    --text:#4A4460;
+    --muted:#9A93AC;
+    --border:#E7DEF0;
+    --border-soft:#EFE7F5;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Hind Siliguri',sans-serif;}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 20px 60px;}
+  h1,h2,h3{font-family:'Baloo Da 2',sans-serif;margin:0;}
+  .header{display:flex;align-items:center;gap:14px;margin-bottom:6px;}
+  .lamp-icon{width:38px;height:38px;flex-shrink:0;}
+  .header h1{font-size:26px;color:var(--lamp-dim);font-weight:600;}
+  .subtitle{color:var(--muted);font-size:14px;margin:0 0 24px 52px;}
+
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:26px;}
+  .stat{background:var(--card);border:1px solid var(--border-soft);border-radius:14px;padding:12px 14px;text-align:center;}
+  .stat .num{font-family:'Baloo Da 2',sans-serif;font-size:22px;color:var(--lamp-dim);}
+  .stat .label{font-size:12px;color:var(--muted);margin-top:2px;}
+
+  .card{background:var(--card);border:1px solid var(--border-soft);border-radius:16px;padding:18px 20px;margin-bottom:20px;}
+  .card h2{font-size:17px;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--lamp);}
+
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;margin-top:12px;}
+  label:first-of-type{margin-top:0;}
+  input[type=text],input[type=date],select{
+    width:100%;background:var(--card2);border:1px solid var(--border);border-radius:10px;
+    color:var(--text);padding:10px 12px;font-family:inherit;font-size:14px;outline:none;
+  }
+  input:focus,select:focus{border-color:var(--lamp);}
+  .row{display:flex;gap:10px;}
+  .row > div{flex:1;}
+  button{
+    font-family:'Hind Siliguri',sans-serif;font-weight:500;font-size:14px;cursor:pointer;
+    border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);
+    padding:9px 16px;transition:transform .1s ease;
+  }
+  button:active{transform:scale(0.97);}
+  .btn-primary{background:var(--lamp);color:#FFFFFF;border:none;font-weight:600;}
+  .btn-primary:hover{background:var(--lamp-dim);}
+  .btn-done{background:var(--done-dim);color:var(--done-text);border:1px solid var(--done);}
+  .btn-done:hover{background:#d3ecdf;}
+  .add-btn-row{margin-top:16px;display:flex;justify-content:flex-end;}
+
+  .stat.pending .num{color:var(--pending-text);}
+  .stat.missed .num{color:var(--missed-text);}
+  .stat.done .num{color:var(--done-text);}
+
+  .topic-item{border:1px solid var(--border-soft);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--card2);}
+  .topic-item.status-pending{border-color:var(--pending);background:var(--pending-dim);}
+  .topic-item.status-missed{border-color:var(--missed);background:var(--missed-dim);}
+  .topic-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .topic-name{font-size:15px;font-weight:500;}
+  .topic-subject{font-size:12px;color:var(--lamp-dim);background:rgba(183,154,219,0.15);padding:2px 8px;border-radius:8px;display:inline-block;margin-bottom:4px;}
+  .topic-date{font-size:12px;color:var(--muted);}
+  .status-badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:8px;display:inline-block;}
+  .status-badge.pending{color:var(--pending-text);background:rgba(243,217,138,0.35);}
+  .status-badge.missed{color:var(--missed-text);background:rgba(236,154,166,0.3);}
+  .status-badge.done{color:var(--done-text);background:var(--done-dim);}
+
+  .ladder{display:flex;gap:6px;margin-top:10px;align-items:center;}
+  .rung{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;}
+  .rung .bar{width:100%;height:5px;border-radius:3px;background:var(--border);}
+  .rung.done .bar{background:var(--done);}
+  .rung.current .bar{background:var(--lamp);}
+  .rung.current.is-pending .bar{background:var(--pending);}
+  .rung.current.is-missed .bar{background:var(--missed);}
+  .rung .lbl{font-size:10px;color:var(--muted);}
+  .rung.done .lbl{color:var(--done-text);}
+  .rung.current .lbl{color:var(--lamp-dim);}
+  .rung.current.is-pending .lbl{color:var(--pending-text);}
+  .rung.current.is-missed .lbl{color:var(--missed-text);}
+
+  .mastered-badge{font-size:12px;color:var(--done-text);background:var(--done-dim);padding:3px 10px;border-radius:8px;}
+
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:20px 0;}
+
+  .filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+  .filters select{width:auto;flex:0 0 auto;}
+  .filters input{flex:1;min-width:120px;}
+
+  .day-group{margin-bottom:14px;}
+  .day-group .day-label{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500;}
+
+  .backup-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .backup-row button{flex:1;min-width:150px;}
+  .backup-note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6;}
+  #restoreFile{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <svg class="lamp-icon" viewBox="0 0 48 48" fill="none">
+      <path d="M24 4C15 4 9 11 9 19c0 6 3 9.5 5.5 12.5 1.3 1.6 2 3 2 5v2h15v-2c0-2 0.7-3.4 2-5C36 28.5 39 25 39 19 39 11 33 4 24 4Z" fill="#B79ADB" opacity="0.9"/>
+      <rect x="16.5" y="40" width="15" height="4" rx="2" fill="#6B4F91"/>
+      <rect x="18.5" y="35" width="11" height="4" rx="2" fill="#6B4F91"/>
+    </svg>
+    <h1>রিভিশন খাতা</h1>
+  </div>
+  <p class="subtitle">প্রতিদিন যা পড়বেন, তা লিখে রাখুন — সময়মতো রিভিশনের কথা মনে করিয়ে দেবে</p>
+
+  <div class="stats" id="statsBar"></div>
+
+  <div class="card">
+    <h2><span class="dot"></span>আজকে যা পড়লেন</h2>
+    <label for="subjectInput">বিষয়</label>
+    <input type="text" id="subjectInput" placeholder="যেমন: গণিত, ইংরেজি, বাংলা সাহিত্য">
+    <label for="topicInput">টপিক / অধ্যায়</label>
+    <input type="text" id="topicInput" placeholder="যেমন: কণিক (Conic Sections)">
+    <div class="row">
+      <div>
+        <label for="dateInput">পড়ার তারিখ</label>
+        <input type="date" id="dateInput">
+      </div>
+    </div>
+    <div class="add-btn-row">
+      <button class="btn-primary" id="addBtn">যোগ করুন</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot" style="background:var(--missed)"></span>আজকে রিভিশন দিন <span id="dueCount" style="color:var(--muted);font-weight:400;font-size:13px;"></span></h2>
+    <div id="dueList"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot" style="background:var(--done)"></span>আসছে সামনে</h2>
+    <div id="upcomingList"></div>
+  </div>
+
+  <div class="card">
+    <h2>সব এন্ট্রি</h2>
+    <div class="filters">
+      <select id="filterSubject"><option value="">সব বিষয়</option></select>
+      <input type="text" id="searchInput" placeholder="টপিক খুঁজুন...">
+    </div>
+    <div id="allList"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot" style="background:var(--lamp)"></span>ব্যাকআপ</h2>
+    <label for="backupEmail">আপনার Gmail ঠিকানা (ব্যাকআপ মেইল পাঠানোর জন্য)</label>
+    <input type="text" id="backupEmail" placeholder="you@gmail.com">
+    <div class="backup-row">
+      <button class="btn-primary" id="emailBackupBtn">Gmail-এ ব্যাকআপ পাঠান</button>
+      <button id="downloadBackupBtn">ফাইল ডাউনলোড করুন</button>
+      <button id="restoreBtn">ব্যাকআপ থেকে ফিরিয়ে আনুন</button>
+      <input type="file" id="restoreFile" accept="application/json">
+    </div>
+    <p class="backup-note">"Gmail-এ ব্যাকআপ পাঠান" চাপলে আপনার সব রিভিশন ডেটা সহ একটা মেইল ড্রাফট খুলে যাবে — শুধু নিজেকে পাঠিয়ে দিলে সেটা Gmail-এ জমা থাকবে। এটা নিয়মিত করলে ডেটা হারানোর ভয় থাকবে না। ফোন/কম্পিউটার বদলালে সেই মেইল থেকে ফাইলটা এনে "ফিরিয়ে আনুন" দিয়ে আবার লোড করতে পারবেন।</p>
+  </div>
+
+</div>
+
+<script>
+const GAPS = [1,3,7,14,30];
+const GAP_LABELS = ['১','৩','৭','১৪','৩০'];
+const STORAGE_KEY = 'revision-topics';
+let topics = [];
+
+function todayStr(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+function addDays(dateStr, n){
+  const d = new Date(dateStr+'T00:00:00');
+  d.setDate(d.getDate()+n);
+  return d.toISOString().slice(0,10);
+}
+function daysBetween(a,b){
+  return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00'))/86400000);
+}
+function toBnDigits(str){
+  const map = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+  return String(str).replace(/[0-9]/g, d=>map[d]);
+}
+function formatDateBn(dateStr){
+  const months = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  const d = new Date(dateStr+'T00:00:00');
+  return `${toBnDigits(d.getDate())} ${months[d.getMonth()]}`;
+}
+
+function loadTopics(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    topics = raw ? JSON.parse(raw) : [];
+  }catch(e){
+    topics = [];
+  }
+}
+function saveTopics(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(topics));
+  }catch(e){
+    console.error('সংরক্ষণ ব্যর্থ হয়েছে', e);
+  }
+}
+
+function computeNextDue(topic){
+  if(topic.stage >= GAPS.length){
+    return null;
+  }
+  const base = topic.lastRevisedDate || topic.dateAdded;
+  return addDays(base, GAPS[topic.stage]);
+}
+
+function render(){
+  renderStats();
+  renderDue();
+  renderUpcoming();
+  renderAll();
+}
+
+function renderStats(){
+  const total = topics.length;
+  const mastered = topics.filter(t=>t.stage >= GAPS.length).length;
+  const today = todayStr();
+  const activeTopics = topics.filter(t=>t.stage < GAPS.length);
+  const pendingCount = activeTopics.filter(t => computeNextDue(t) === today).length;
+  const missedCount = activeTopics.filter(t => computeNextDue(t) < today).length;
+  const bar = document.getElementById('statsBar');
+  bar.innerHTML = `
+    <div class="stat"><div class="num">${toBnDigits(total)}</div><div class="label">মোট টপিক</div></div>
+    <div class="stat done"><div class="num">${toBnDigits(mastered)}</div><div class="label">সম্পূর্ণ (আয়ত্ত)</div></div>
+    <div class="stat pending"><div class="num">${toBnDigits(pendingCount)}</div><div class="label">পেন্ডিং (আজকের)</div></div>
+    <div class="stat missed"><div class="num">${toBnDigits(missedCount)}</div><div class="label">বাদ পড়েছে</div></div>
+  `;
+}
+
+function ladderHTML(topic, status){
+  let html = '<div class="ladder">';
+  for(let i=0;i<GAPS.length;i++){
+    let cls = '';
+    if(i < topic.stage) cls = 'done';
+    else if(i === topic.stage){
+      cls = 'current';
+      if(status === 'pending') cls += ' is-pending';
+      else if(status === 'missed') cls += ' is-missed';
+    }
+    html += `<div class="rung ${cls}"><div class="bar"></div><div class="lbl">${GAP_LABELS[i]} দিন</div></div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderDue(){
+  const today = todayStr();
+  const due = topics.filter(t => t.stage < GAPS.length && computeNextDue(t) <= today)
+    .sort((a,b)=> computeNextDue(a).localeCompare(computeNextDue(b)));
+  const list = document.getElementById('dueList');
+  document.getElementById('dueCount').textContent = due.length ? `(${toBnDigits(due.length)}টি)` : '';
+  if(due.length === 0){
+    list.innerHTML = '<div class="empty">আজকে রিভিশনের কিছু বাকি নেই। দারুণ চলছে!</div>';
+    return;
+  }
+  list.innerHTML = due.map(t => {
+    const nextDue = computeNextDue(t);
+    const overdueDays = daysBetween(nextDue, today);
+    const status = overdueDays > 0 ? 'missed' : 'pending';
+    const badgeText = status === 'missed' ? `${toBnDigits(overdueDays)} দিন বাদ পড়েছে` : 'আজকের জন্য পেন্ডিং';
+    return `
+    <div class="topic-item status-${status}">
+      <div class="topic-top">
+        <div>
+          <div class="topic-subject">${escapeHtml(t.subject)}</div>
+          <div class="topic-name">${escapeHtml(t.topic)}</div>
+          <div style="margin-top:4px;"><span class="status-badge ${status}">${badgeText}</span></div>
+        </div>
+        <button class="btn-done" onclick="markRevised('${t.id}')">রিভিশন সম্পন্ন</button>
+      </div>
+      ${ladderHTML(t, status)}
+    </div>`;
+  }).join('');
+}
+
+function renderUpcoming(){
+  const today = todayStr();
+  const upcoming = topics.filter(t => t.stage < GAPS.length && computeNextDue(t) > today)
+    .map(t => ({...t, _due: computeNextDue(t)}))
+    .sort((a,b)=> a._due.localeCompare(b._due))
+    .slice(0, 20);
+  const list = document.getElementById('upcomingList');
+  if(upcoming.length === 0){
+    list.innerHTML = '<div class="empty">সামনে কোনো রিভিশন নির্ধারিত নেই।</div>';
+    return;
+  }
+  const groups = {};
+  upcoming.forEach(t => {
+    if(!groups[t._due]) groups[t._due] = [];
+    groups[t._due].push(t);
+  });
+  list.innerHTML = Object.keys(groups).sort().map(date => `
+    <div class="day-group">
+      <div class="day-label">${formatDateBn(date)}</div>
+      ${groups[date].map(t => `
+        <div class="topic-item">
+          <div class="topic-top">
+            <div>
+              <div class="topic-subject">${escapeHtml(t.subject)}</div>
+              <div class="topic-name">${escapeHtml(t.topic)}</div>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function renderAll(){
+  const subjSel = document.getElementById('filterSubject');
+  const currentVal = subjSel.value;
+  const subjects = [...new Set(topics.map(t=>t.subject))].sort();
+  subjSel.innerHTML = '<option value="">সব বিষয়</option>' + subjects.map(s=>`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+  subjSel.value = currentVal;
+
+  const filterSubject = subjSel.value;
+  const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+
+  let filtered = topics.filter(t => {
+    if(filterSubject && t.subject !== filterSubject) return false;
+    if(searchTerm && !t.topic.toLowerCase().includes(searchTerm) && !t.subject.toLowerCase().includes(searchTerm)) return false;
+    return true;
+  }).sort((a,b)=> b.dateAdded.localeCompare(a.dateAdded));
+
+  const list = document.getElementById('allList');
+  if(filtered.length === 0){
+    list.innerHTML = '<div class="empty">এখনো কোনো এন্ট্রি নেই। উপরে থেকে যোগ করুন।</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(t => {
+    const mastered = t.stage >= GAPS.length;
+    return `
+    <div class="topic-item">
+      <div class="topic-top">
+        <div>
+          <div class="topic-subject">${escapeHtml(t.subject)}</div>
+          <div class="topic-name">${escapeHtml(t.topic)}</div>
+          <div class="topic-date">পড়েছেন: ${formatDateBn(t.dateAdded)}</div>
+        </div>
+        ${mastered ? '<span class="mastered-badge">আয়ত্ত হয়েছে</span>' : ''}
+      </div>
+      ${ladderHTML(t)}
+    </div>`;
+  }).join('');
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+async function markRevised(id){
+  const topic = topics.find(t=>t.id===id);
+  if(!topic) return;
+  topic.lastRevisedDate = todayStr();
+  topic.stage += 1;
+  await saveTopics();
+  render();
+}
+
+async function addTopic(){
+  const subject = document.getElementById('subjectInput').value.trim();
+  const topic = document.getElementById('topicInput').value.trim();
+  const dateAdded = document.getElementById('dateInput').value || todayStr();
+  if(!subject || !topic){
+    alert('বিষয় এবং টপিক দুটোই লিখুন।');
+    return;
+  }
+  topics.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    subject, topic, dateAdded,
+    stage: 0,
+    lastRevisedDate: null
+  });
+  await saveTopics();
+  document.getElementById('topicInput').value = '';
+  render();
+}
+
+const BACKUP_EMAIL_KEY = 'backup-email';
+
+function loadBackupEmail(){
+  try{
+    const email = localStorage.getItem(BACKUP_EMAIL_KEY);
+    if(email) document.getElementById('backupEmail').value = email;
+  }catch(e){}
+}
+function saveBackupEmail(email){
+  try{
+    localStorage.setItem(BACKUP_EMAIL_KEY, email);
+  }catch(e){}
+}
+
+function buildBackupSummary(){
+  const lines = topics.map(t => {
+    const status = t.stage >= GAPS.length ? 'সম্পূর্ণ' : `ধাপ ${GAP_LABELS[t.stage]} দিন`;
+    return `- [${t.subject}] ${t.topic} | পড়েছেন: ${t.dateAdded} | অবস্থা: ${status}`;
+  });
+  return lines.join('\n');
+}
+
+function emailBackup(){
+  const email = document.getElementById('backupEmail').value.trim();
+  saveBackupEmail(email);
+  const subject = encodeURIComponent(`রিভিশন খাতা ব্যাকআপ - ${todayStr()}`);
+  const summary = buildBackupSummary();
+  const jsonData = JSON.stringify(topics);
+  let body = `আপনার রিভিশন খাতার ব্যাকআপ (${todayStr()})\n\nসারসংক্ষেপ:\n${summary}\n\n`;
+  body += `--- নিচের JSON অংশটুকু মুছবেন না, "ফিরিয়ে আনুন" এ কাজে লাগবে ---\n${jsonData}`;
+  const mailto = `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${encodeURIComponent(body)}`;
+  window.location.href = mailto;
+}
+
+function downloadBackup(){
+  const blob = new Blob([JSON.stringify(topics, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `revision-backup-${todayStr()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function restoreFromFile(file){
+  try{
+    const text = await file.text();
+    let jsonText = text.trim();
+    const marker = '--- নিচের JSON অংশটুকু মুছবেন না, "ফিরিয়ে আনুন" এ কাজে লাগবে ---';
+    if(jsonText.includes(marker)){
+      jsonText = jsonText.split(marker)[1].trim();
+    }
+    const restored = JSON.parse(jsonText);
+    if(!Array.isArray(restored)) throw new Error('ভুল ফরম্যাট');
+    const confirmMsg = `${restored.length}টি টপিক পাওয়া গেছে। এগুলো বর্তমান তালিকার সাথে যোগ হবে। এগিয়ে যাবেন?`;
+    if(!confirm(confirmMsg)) return;
+    const existingIds = new Set(topics.map(t=>t.id));
+    restored.forEach(t => {
+      if(!existingIds.has(t.id)) topics.push(t);
+    });
+    await saveTopics();
+    render();
+    alert('ব্যাকআপ থেকে ফিরিয়ে আনা হয়েছে।');
+  }catch(e){
+    alert('ফাইলটা পড়া যায়নি। সঠিক ব্যাকআপ ফাইল কিনা দেখুন।');
+  }
+}
+
+document.getElementById('addBtn').addEventListener('click', addTopic);
+document.getElementById('topicInput').addEventListener('keydown', e => { if(e.key==='Enter') addTopic(); });
+document.getElementById('filterSubject').addEventListener('change', renderAll);
+document.getElementById('searchInput').addEventListener('input', renderAll);
+document.getElementById('dateInput').value = todayStr();
+document.getElementById('emailBackupBtn').addEventListener('click', emailBackup);
+document.getElementById('downloadBackupBtn').addEventListener('click', downloadBackup);
+document.getElementById('restoreBtn').addEventListener('click', () => document.getElementById('restoreFile').click());
+document.getElementById('restoreFile').addEventListener('change', (e) => {
+  if(e.target.files[0]) restoreFromFile(e.target.files[0]);
+  e.target.value = '';
+});
+
+(async function init(){
+  await loadTopics();
+  await loadBackupEmail();
+  render();
+})();
+</script>
+</body>
+</html>
